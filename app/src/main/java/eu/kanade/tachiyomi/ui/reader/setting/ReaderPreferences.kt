@@ -13,6 +13,7 @@ import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.preference.getEnumSet
 import tachiyomi.i18n.MR
+import kotlin.math.pow
 
 @Inject
 @SingleIn(AppScope::class)
@@ -206,7 +207,11 @@ class ReaderPreferences(
 
     val autoScroll: Preference<Boolean> = preferenceStore.getBoolean("pref_reader_auto_scroll", false)
 
+    /** Seconds between page turns in paged modes. */
     val autoScrollInterval: Preference<Int> = preferenceStore.getInt("pref_reader_auto_scroll_interval", 8)
+
+    /** One of [AUTO_SCROLL_SPEEDS] for long strip modes, see [autoScrollSecondsPerScreen]. */
+    val autoScrollSpeed: Preference<Int> = preferenceStore.getInt("pref_reader_auto_scroll_speed", 9)
 
     /** How long auto scroll waits after a touch before it carries on, in milliseconds. 0 stops it instead. */
     val autoScrollResumeDelay: Preference<Int> = preferenceStore.getInt("pref_reader_auto_scroll_resume_delay", 1500)
@@ -412,6 +417,22 @@ class ReaderPreferences(
         val AUTO_SCROLL_INTERVALS = 1..30
 
         val AUTO_SCROLL_RESUME_DELAYS = 0..5000 step 500
+
+        val AUTO_SCROLL_SPEEDS = 1..20
+
+        /**
+         * How long a long strip takes to scroll a screen at [speed], from 30 seconds down to 1.5. Each speed is about
+         * 17% faster than the one before, so steps feel even, where whole seconds would be coarse at the fast end.
+         */
+        fun autoScrollSecondsPerScreen(speed: Int): Float {
+            val fraction = (speed - AUTO_SCROLL_SPEEDS.first).toFloat() /
+                (AUTO_SCROLL_SPEEDS.last - AUTO_SCROLL_SPEEDS.first)
+            val fullRange = AUTO_SCROLL_FASTEST_SECONDS / AUTO_SCROLL_SLOWEST_SECONDS
+            return AUTO_SCROLL_SLOWEST_SECONDS * fullRange.pow(fraction)
+        }
+
+        private const val AUTO_SCROLL_SLOWEST_SECONDS = 30f
+        private const val AUTO_SCROLL_FASTEST_SECONDS = 1.5f
 
         val TapZones = listOf(
             MR.strings.label_default,

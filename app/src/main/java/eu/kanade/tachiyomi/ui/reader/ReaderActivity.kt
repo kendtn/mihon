@@ -525,14 +525,16 @@ class ReaderActivity : BaseActivity() {
     }
 
     /**
-     * Scrolls a screen's height, or turns a page, every [ReaderPreferences.autoScrollInterval] seconds.
+     * Scrolls at [ReaderPreferences.autoScrollSpeed], or turns a page every [ReaderPreferences.autoScrollInterval]
+     * seconds.
      */
     @Composable
     private fun AutoScroll() {
         val viewer by viewerFlow.collectAsState()
         val interval by readerPreferences.autoScrollInterval.collectAsState()
+        val speed by readerPreferences.autoScrollSpeed.collectAsState()
         val screenHeight = LocalWindowInfo.current.containerSize.height
-        LaunchedEffect(viewer, interval, screenHeight) {
+        LaunchedEffect(viewer, interval, speed, screenHeight) {
             val current = viewer ?: return@LaunchedEffect
             if (!current.isScrollable) {
                 while (true) {
@@ -540,12 +542,13 @@ class ReaderActivity : BaseActivity() {
                     current.moveForward()
                 }
             }
+            val secondsPerScreen = ReaderPreferences.autoScrollSecondsPerScreen(speed)
             // Each frame scrolls by how long it took, so the speed holds at any refresh rate
             var lastFrame = withFrameNanos { it }
             while (true) {
                 withFrameNanos { frame ->
                     val seconds = (frame - lastFrame) / NANOS_PER_SECOND
-                    current.scrollBy(screenHeight * seconds / interval)
+                    current.scrollBy(screenHeight * seconds / secondsPerScreen)
                     lastFrame = frame
                 }
             }
@@ -557,17 +560,20 @@ class ReaderActivity : BaseActivity() {
         hideMenu()
     }
 
-    private fun changeAutoScrollInterval(by: Int) {
-        val interval = (readerPreferences.autoScrollInterval.get() + by)
-            .coerceIn(ReaderPreferences.AUTO_SCROLL_INTERVALS)
-        readerPreferences.autoScrollInterval.set(interval)
+    private fun changeAutoScrollSpeed(faster: Boolean) {
         val text = if (viewer?.isScrollable == true) {
-            MR.plurals.auto_scroll_interval
+            val speed = (readerPreferences.autoScrollSpeed.get() + if (faster) 1 else -1)
+                .coerceIn(ReaderPreferences.AUTO_SCROLL_SPEEDS)
+            readerPreferences.autoScrollSpeed.set(speed)
+            stringResource(MR.strings.auto_scroll_speed, ReaderPreferences.autoScrollSecondsPerScreen(speed))
         } else {
-            MR.plurals.auto_flip_interval
+            val interval = (readerPreferences.autoScrollInterval.get() + if (faster) -1 else 1)
+                .coerceIn(ReaderPreferences.AUTO_SCROLL_INTERVALS)
+            readerPreferences.autoScrollInterval.set(interval)
+            pluralStringResource(MR.plurals.auto_flip_interval, interval, interval)
         }
         menuToggleToast?.cancel()
-        menuToggleToast = toast(pluralStringResource(text, interval, interval))
+        menuToggleToast = toast(text)
     }
 
     /**
@@ -722,9 +728,9 @@ class ReaderActivity : BaseActivity() {
             },
 
             showAutoScrollControls = autoScroll,
-            onAutoScrollFaster = { changeAutoScrollInterval(-1) },
+            onAutoScrollFaster = { changeAutoScrollSpeed(faster = true) },
             onStartAutoScroll = ::startAutoScroll,
-            onAutoScrollSlower = { changeAutoScrollInterval(1) },
+            onAutoScrollSlower = { changeAutoScrollSpeed(faster = false) },
 
             readingMode = ReadingMode.fromPreference(
                 viewModel.getMangaReadingMode(resolveDefault = false),
