@@ -129,6 +129,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class ReaderActivity : BaseActivity() {
@@ -173,8 +174,8 @@ class ReaderActivity : BaseActivity() {
     var isScrollingThroughPages = false
         private set
 
-    /** Whether the reader is scrolling or turning pages on its own, until a touch, a key or the menu stops it. */
-    private var isAutoScrolling by mutableStateOf(false)
+    /** Whether the reader is scrolling or turning pages on its own, until a key or the menu stops it. */
+    private val autoScroll = AutoScrollState()
 
     /** Whether the key being released was held, and so has scrolled already. */
     private var isKeyHeld = false
@@ -236,6 +237,7 @@ class ReaderActivity : BaseActivity() {
             // Ends an ease in progress with its viewer, which is gone once replaced
             val keyScope = key(keyViewer) { rememberCoroutineScope() }
             val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
+            val autoScrollScope = rememberCoroutineScope()
 
             Box(
                 modifier = Modifier
@@ -248,21 +250,32 @@ class ReaderActivity : BaseActivity() {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                             navigationOverlayState.hide()
-                            if (!isAutoScrolling) return@awaitEachGesture
-                            isAutoScrolling = false
-                            // A touch that stops auto scrolling does only that, not also turn a page or open the menu
-                            down.consume()
+                            if (!autoScroll.isRunning) return@awaitEachGesture
+                            val resumeDelay = readerPreferences.autoScrollResumeDelay.get()
+                            if (resumeDelay == 0) {
+                                autoScroll.stop()
+                                // A touch that stops auto scrolling does only that, not also turn a page or open the
+                                // menu
+                                down.consume()
+                                do {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    event.changes.forEach { it.consume() }
+                                } while (event.changes.any { it.pressed })
+                                return@awaitEachGesture
+                            }
+                            // Left unconsumed, so the touch still drags, zooms, turns a page or opens the menu
+                            autoScroll.onTouchDown()
                             do {
                                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                                event.changes.forEach { it.consume() }
                             } while (event.changes.any { it.pressed })
+                            autoScroll.onTouchUp(resumeDelay.milliseconds, autoScrollScope)
                         }
                     }
-                    .then(if (general.keepScreenOn || isAutoScrolling) Modifier.keepScreenOn() else Modifier),
+                    .then(if (general.keepScreenOn || autoScroll.isRunning) Modifier.keepScreenOn() else Modifier),
             ) {
                 ReaderViewer()
 
-                if (isAutoScrolling) {
+                if (autoScroll.isMoving) {
                     AutoScroll()
                 }
 
@@ -437,7 +450,7 @@ class ReaderActivity : BaseActivity() {
 
     override fun onPause() {
         viewModel.saveHistory()
-        isAutoScrolling = false
+        autoScroll.stop()
         super.onPause()
     }
 
@@ -540,7 +553,7 @@ class ReaderActivity : BaseActivity() {
     }
 
     private fun startAutoScroll() {
-        isAutoScrolling = true
+        autoScroll.start()
         hideMenu()
     }
 
@@ -590,14 +603,14 @@ class ReaderActivity : BaseActivity() {
             Key.Menu -> Action.MENU
             Key.N -> {
                 if (isUp) {
-                    isAutoScrolling = false
+                    autoScroll.stop()
                     loadNextChapter()
                 }
                 return true
             }
             Key.P -> {
                 if (isUp) {
-                    isAutoScrolling = false
+                    autoScroll.stop()
                     loadPreviousChapter()
                 }
                 return true
@@ -614,14 +627,14 @@ class ReaderActivity : BaseActivity() {
             // A held key repeats, which scrolls a long strip on steadily, a screen every 5 seconds, rather than in steps.
             // Even without page transitions, as holding asks for scrolling rather than an animated step.
             if (event.nativeKeyEvent.repeatCount > 0 && action != Action.MENU && scrolls) {
-                isAutoScrolling = false
+                autoScroll.stop()
                 isKeyHeld = true
                 val step = screenHeight * ViewConfiguration.getKeyRepeatDelay() / 5000f
                 easing.scrollBy(direction * step, scope)
             }
             return true
         }
-        isAutoScrolling = false
+        autoScroll.stop()
         if (isKeyHeld) {
             isKeyHeld = false
             return true
@@ -738,7 +751,7 @@ class ReaderActivity : BaseActivity() {
         viewModel.showMenus(visible)
         if (visible) {
             // The end of the last chapter shows it too
-            isAutoScrolling = false
+            autoScroll.stop()
             windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
         } else if (readerPreferences.fullscreen.get()) {
             windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())

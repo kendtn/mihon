@@ -210,6 +210,9 @@ class ReaderPreferences(
 
     val autoScrollInterval: Preference<Int> = preferenceStore.getInt("pref_reader_auto_scroll_interval", 8)
 
+    /** How long auto scroll waits after a touch before it carries on, in milliseconds. 0 stops it instead. */
+    val autoScrollResumeDelay: Preference<Int> = preferenceStore.getInt("pref_reader_auto_scroll_resume_delay", 1500)
+
     // endregion
 
     // region WebGpu
@@ -409,6 +412,8 @@ class ReaderPreferences(
         const val MILLI_CONVERSION = 100
 
         val AUTO_SCROLL_INTERVALS = 1..30
+
+        val AUTO_SCROLL_RESUME_DELAYS = 0..5000 step 500
 
         val TapZones = listOf(
             MR.strings.label_default,
