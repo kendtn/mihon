@@ -403,7 +403,10 @@
     <string name="pref_show_navigation_mode_summary">Briefly show when reader is opened</string>
     <string name="pref_auto_scroll">Auto scroll</string>
     <string name="pref_auto_scroll_controls">Show controls in the reader menu</string>
-    <string name="pref_auto_scroll_controls_summary">Scroll or turn pages on their own, until you touch the screen</string>
+    <string name="pref_auto_scroll_controls_summary">Scroll or turn pages on their own, until you open the menu</string>
+    <string name="pref_auto_scroll_resume_delay">Carry on after a touch</string>
+    <string name="pref_auto_scroll_resume_never">Never, stop on touch</string>
+    <string name="pref_auto_scroll_resume_after">After %1$.1f s</string>
     <string name="pref_dual_page_split">Split wide pages</string>
     <string name="pref_dual_page_invert">Invert split page placement</string>
     <string name="pref_dual_page_invert_summary">If the placement of the split wide pages don\'t match reading direction</string>

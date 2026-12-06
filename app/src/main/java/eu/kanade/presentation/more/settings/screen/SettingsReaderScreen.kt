@@ -198,7 +198,18 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_auto_scroll_controls),
                     subtitle = stringResource(MR.strings.pref_auto_scroll_controls_summary),
                 ),
-
+                Preference.PreferenceItem.SliderPreference(
+                    preference = readerPreferences.autoScrollResumeDelay,
+                    valueRange = ReaderPreferences.AUTO_SCROLL_RESUME_DELAYS,
+                    title = stringResource(MR.strings.pref_auto_scroll_resume_delay),
+                    valueText = {
+                        if (it == 0) {
+                            stringResource(MR.strings.pref_auto_scroll_resume_never)
+                        } else {
+                            stringResource(MR.strings.pref_auto_scroll_resume_after, it / 1000f)
+                        }
+                    },
+                ),
             ),
         )
     }
