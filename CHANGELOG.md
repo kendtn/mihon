@@ -35,6 +35,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Set the long strip auto scroll speed in finer steps
   - Change the auto scroll speed with the volume keys while it runs, when volume keys turn pages
   - Show small controls to pause auto scroll and change its speed while it runs, without opening the menu
+  - Wait for the next page to load during auto scroll instead of scrolling past it
 - Add a "Lock zoom" setting for long strip modes that stops pinch and double tap from zooming, so pages always fill the screen
 
 ### Changed

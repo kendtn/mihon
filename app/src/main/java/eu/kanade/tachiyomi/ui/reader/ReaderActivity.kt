@@ -86,6 +86,7 @@ import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -118,6 +119,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -180,6 +182,9 @@ class ReaderActivity : BaseActivity() {
 
     /** Whether the reader is scrolling or turning pages on its own, until a key or the menu stops it. */
     private val autoScroll = AutoScrollState()
+
+    /** The page the viewer last marked as being read. */
+    private var selectedPage by mutableStateOf<ReaderPage?>(null)
 
     /** Whether the key being released was held, and so has scrolled already. */
     private var isKeyHeld = false
@@ -279,7 +284,8 @@ class ReaderActivity : BaseActivity() {
             ) {
                 ReaderViewer()
 
-                if (autoScroll.isMoving) {
+                val isNextPageLoading = isNextPageLoading()
+                if (autoScroll.isMoving && !isNextPageLoading) {
                     AutoScroll()
                 }
 
@@ -566,6 +572,20 @@ class ReaderActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the page after the selected one is still loading. It starts on screen in a long strip, as the selected
+     * page is the last one whose end shows, so auto scroll waits for it rather than scroll past a placeholder.
+     */
+    @Composable
+    private fun isNextPageLoading(): Boolean {
+        val nextPage = remember(selectedPage) {
+            val page = selectedPage ?: return@remember null
+            page.chapter.pages?.getOrNull(page.index + 1)
+        }
+        val status by remember(nextPage) { nextPage?.statusFlow ?: flowOf(null) }.collectAsState(null)
+        return status == Page.State.Queue || status == Page.State.LoadPage || status == Page.State.DownloadImage
     }
 
     @Composable
@@ -940,6 +960,7 @@ class ReaderActivity : BaseActivity() {
      * bottom menu and delegates the change to the presenter.
      */
     fun onPageSelected(page: ReaderPage) {
+        selectedPage = page
         viewModel.onPageSelected(page)
     }
 
