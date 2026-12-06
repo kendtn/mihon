@@ -588,6 +588,10 @@ class ReaderActivity : BaseActivity() {
             Key.VolumeDown, Key.VolumeUp -> {
                 val general = settingsViewModel.general.value
                 if (!general.volumeKeysEnabled || viewModel.state.value.menuVisible) return false
+                if (autoScroll.isRunning) {
+                    if (isUp) changeAutoScrollSpeed(faster = event.key == Key.VolumeUp)
+                    return true
+                }
                 if ((event.key == Key.VolumeDown) != general.volumeKeysInverted) Action.FORWARD else Action.BACKWARD
             }
             Key.DirectionRight -> if (event.isCtrlPressed) {
