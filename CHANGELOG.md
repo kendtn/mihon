@@ -34,6 +34,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Pause auto scroll while you touch the screen and carry on shortly after, instead of stopping it (Settings → Reader → Auto scroll → Carry on after a touch)
   - Set the long strip auto scroll speed in finer steps
   - Change the auto scroll speed with the volume keys while it runs, when volume keys turn pages
+  - Show small controls to pause auto scroll and change its speed while it runs, without opening the menu
 - Add a "Lock zoom" setting for long strip modes that stops pinch and double tap from zooming, so pages always fill the screen
 
 ### Changed

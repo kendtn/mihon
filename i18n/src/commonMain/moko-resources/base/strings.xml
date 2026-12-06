@@ -104,6 +104,7 @@
     <string name="action_auto_scroll_faster">Faster</string>
     <string name="action_auto_scroll_slower">Slower</string>
     <string name="auto_scroll_speed">%1$.1f seconds a screen</string>
+    <string name="auto_scroll_seconds_short">%1$.1f s</string>
     <string name="action_retry">Retry</string>
     <string name="action_remove">Remove</string>
     <string name="action_remove_everything">Remove everything</string>

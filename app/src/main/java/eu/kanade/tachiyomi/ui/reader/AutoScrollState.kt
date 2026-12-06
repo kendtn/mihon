@@ -20,24 +20,34 @@ class AutoScrollState {
     var isRunning by mutableStateOf(false)
         private set
 
+    /** Paused from the on-screen controls, until played again. */
+    var isPaused by mutableStateOf(false)
+        private set
+
     var isHeldByTouch by mutableStateOf(false)
         private set
 
     private var resumeJob: Job? = null
 
     val isMoving: Boolean
-        get() = isRunning && !isHeldByTouch
+        get() = isRunning && !isPaused && !isHeldByTouch
 
     fun start() {
         resumeJob?.cancel()
+        isPaused = false
         isHeldByTouch = false
         isRunning = true
     }
 
     fun stop() {
         resumeJob?.cancel()
+        isPaused = false
         isHeldByTouch = false
         isRunning = false
+    }
+
+    fun togglePause() {
+        isPaused = !isPaused
     }
 
     fun onTouchDown() {
