@@ -24,10 +24,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -78,6 +80,7 @@ import eu.kanade.presentation.reader.ReaderPageActionsDialog
 import eu.kanade.presentation.reader.ReaderPageIndicator
 import eu.kanade.presentation.reader.ReadingModeSelectDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
+import eu.kanade.presentation.reader.components.AutoScrollBar
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
 import eu.kanade.tachiyomi.R
@@ -127,6 +130,7 @@ import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.milliseconds
@@ -289,6 +293,15 @@ class ReaderActivity : BaseActivity() {
                     color = colorOverlay.takeIf { colorOverlayEnabled },
                     colorBlendMode = colorOverlayBlendMode,
                 )
+
+                if (autoScroll.isRunning && !state.menuVisible) {
+                    AutoScrollOverlay(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(MaterialTheme.padding.medium),
+                    )
+                }
 
                 if (!state.menuVisible && showPageNumber) {
                     ReaderPageIndicator(
@@ -555,6 +568,26 @@ class ReaderActivity : BaseActivity() {
         }
     }
 
+    @Composable
+    private fun AutoScrollOverlay(modifier: Modifier) {
+        val viewer by viewerFlow.collectAsState()
+        val interval by readerPreferences.autoScrollInterval.collectAsState()
+        val speed by readerPreferences.autoScrollSpeed.collectAsState()
+        val seconds = if (viewer?.isScrollable == true) {
+            ReaderPreferences.autoScrollSecondsPerScreen(speed)
+        } else {
+            interval.toFloat()
+        }
+        AutoScrollBar(
+            speed = stringResource(MR.strings.auto_scroll_seconds_short, seconds),
+            isPaused = autoScroll.isPaused,
+            onTogglePause = autoScroll::togglePause,
+            onSlower = { changeAutoScrollSpeed(faster = false) },
+            onFaster = { changeAutoScrollSpeed(faster = true) },
+            modifier = modifier,
+        )
+    }
+
     private fun startAutoScroll() {
         autoScroll.start()
         hideMenu()
@@ -572,6 +605,8 @@ class ReaderActivity : BaseActivity() {
             readerPreferences.autoScrollInterval.set(interval)
             pluralStringResource(MR.plurals.auto_flip_interval, interval, interval)
         }
+        // The on-screen controls show the speed while it runs
+        if (autoScroll.isRunning) return
         menuToggleToast?.cancel()
         menuToggleToast = toast(text)
     }

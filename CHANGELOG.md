@@ -34,6 +34,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Pause auto scroll while you touch the screen and carry on shortly after, instead of stopping it (Settings → Reader → Auto scroll → Carry on after a touch)
   - Set the long strip auto scroll speed in finer steps
   - Change the auto scroll speed with the volume keys while it runs, when volume keys turn pages
+  - Show small controls to pause auto scroll and change its speed while it runs, without opening the menu
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
