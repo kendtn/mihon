@@ -35,6 +35,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
   - Set the long strip auto scroll speed in finer steps
   - Change the auto scroll speed with the volume keys while it runs, when volume keys turn pages
   - Show small controls to pause auto scroll and change its speed while it runs, without opening the menu
+  - Wait for the next page to load during auto scroll instead of scrolling past it
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
