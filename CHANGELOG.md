@@ -32,6 +32,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Support zooming in and out in the reader with Ctrl + mouse wheel ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll or turn pages on their own in the reader, at a set speed, from controls in the reader menu (Settings → Reader → Auto scroll) ([@Guzmazow](https://github.com/Guzmazow), [@AntsyLich](https://github.com/AntsyLich)) ([#2291](https://github.com/mihonapp/mihon/pull/2291))
   - Pause auto scroll while you touch the screen and carry on shortly after, instead of stopping it (Settings → Reader → Auto scroll → Carry on after a touch)
+  - Set the long strip auto scroll speed in finer steps
 - Add a "Lock zoom" setting for long strip modes that stops pinch and double tap from zooming, so pages always fill the screen
 
 ### Changed
