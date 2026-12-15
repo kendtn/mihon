@@ -39,6 +39,12 @@ class WebtoonFrame(context: Context) : FrameLayout(context) {
             recycler?.zoomOutDisabled = value
         }
 
+    var zoomLocked = false
+        set(value) {
+            field = value
+            recycler?.zoomLocked = value
+        }
+
     /**
      * Recycler view added in this frame.
      */
@@ -49,7 +55,7 @@ class WebtoonFrame(context: Context) : FrameLayout(context) {
      * Dispatches a touch event to the detectors.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        scaleDetector.onTouchEvent(ev)
+        if (!zoomLocked) scaleDetector.onTouchEvent(ev)
         flingDetector.onTouchEvent(ev)
 
         // Get the bounding box of the recyclerview and translate any motion events to be within it.

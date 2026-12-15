@@ -854,7 +854,7 @@ open class WebGpuViewer(
         }
         common.distinctUntilChanged().collectChanges(scope) { old, new ->
             if (old?.doubleTapGesturesDisabled != new.doubleTapGesturesDisabled) {
-                viewerState.doubleTapGesturesEnabled = !new.doubleTapGesturesDisabled
+                viewerState.doubleTapGesturesEnabled = !new.doubleTapGesturesDisabled && !zoomLocked
             }
             if (old?.fastRenderingOnly != new.fastRenderingOnly) {
                 viewerState.enableTiles = !new.fastRenderingOnly
@@ -919,6 +919,9 @@ open class WebGpuViewer(
                 scale = homeScale
                 cropBorders = this@WebGpuViewer.cropBorders
                 minScale = if (longStrip.zoomOutDisabled) 0f else 0.1f
+                pinchZoomEnabled = !zoomLocked
+                // Off rather than just its zoom: the library's double tap drag zooms regardless
+                doubleTapGesturesEnabled = !webgpuLongStrip.common.doubleTapGesturesDisabled && !zoomLocked
 
                 (this@WebGpuViewer as? WebGpuViewerContinuous)?.let {
                     if (this@WebGpuViewer.useGap) {
@@ -1086,6 +1089,9 @@ open class WebGpuViewer(
             scale,
         )
     }
+
+    protected val zoomLocked: Boolean
+        get() = isContinuous && longStrip.zoomLocked
 
     private val cropBorders: Boolean
         get() = if (isContinuous) longStrip.cropBorders else paged.page.cropBorders

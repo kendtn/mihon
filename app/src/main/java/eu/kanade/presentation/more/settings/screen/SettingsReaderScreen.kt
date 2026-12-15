@@ -387,6 +387,10 @@ data object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.webtoonDisableZoomOut,
                     title = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.webtoonLockZoom,
+                    title = stringResource(MR.strings.pref_webtoon_lock_zoom),
+                ),
             ),
         )
     }
