@@ -150,6 +150,10 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
             label = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
             pref = viewModel.preferences.webtoonDisableZoomOut,
         )
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_webtoon_lock_zoom),
+            pref = viewModel.preferences.webtoonLockZoom,
+        )
     }
 
     val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }

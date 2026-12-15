@@ -36,7 +36,7 @@ class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = fal
     // A step of the library's own pinch, which is private: it offsets x like the paged viewer does, but scrolls y
     // from the top of the screen
     override fun zoomBy(factor: Float, focus: Offset) {
-        if (state.width <= 0 || state.height <= 0) return
+        if (zoomLocked || state.width <= 0 || state.height <= 0) return
         val scale = (state.scale * factor).coerceIn(state.minScale, state.maxScale)
         val diff = 1 / scale - 1 / state.scale
         val maxOffsetX = max(0f, (scale - 1) / (2 * scale))

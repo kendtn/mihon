@@ -42,6 +42,16 @@ class WebtoonRecyclerView @JvmOverloads constructor(
                 zoom(currentScale, DEFAULT_RATE, x, 0f, y, 0f)
             }
         }
+    var zoomLocked = false
+        set(value) {
+            field = value
+            if (value && currentScale != DEFAULT_RATE) {
+                zoom(currentScale, DEFAULT_RATE, x, 0f, y, 0f)
+                layoutParams.height = MATCH_PARENT
+                halfHeight = originalHeight / 2
+                requestLayout()
+            }
+        }
     private val minRate
         get() = if (zoomOutDisabled) DEFAULT_RATE else MIN_RATE
 
@@ -197,6 +207,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
     }
 
     fun onScale(scaleFactor: Float) {
+        if (zoomLocked) return
         currentScale *= scaleFactor
         currentScale = currentScale.coerceIn(
             minRate,
@@ -257,7 +268,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         }
 
         fun onDoubleTapConfirmed(ev: MotionEvent) {
-            if (!isZooming && doubleTapZoom) {
+            if (!isZooming && doubleTapZoom && !zoomLocked) {
                 if (scaleX != DEFAULT_RATE) {
                     zoom(currentScale, DEFAULT_RATE, x, 0f, y, 0f)
                     layoutParams.height = MATCH_PARENT
