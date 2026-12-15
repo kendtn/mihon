@@ -218,6 +218,9 @@ class ReaderPreferences(
     /** How long auto scroll waits after a touch before it carries on, in milliseconds. 0 stops it instead. */
     val autoScrollResumeDelay: Preference<Int> = preferenceStore.getInt("pref_reader_auto_scroll_resume_delay", 1500)
 
+    val autoScrollPauseAtChapterEnd: Preference<Boolean> =
+        preferenceStore.getBoolean("pref_reader_auto_scroll_pause_at_chapter_end", true)
+
     // endregion
 
     // region WebGpu

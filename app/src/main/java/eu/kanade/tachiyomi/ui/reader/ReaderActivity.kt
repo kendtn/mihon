@@ -280,7 +280,15 @@ class ReaderActivity : BaseActivity() {
                             autoScroll.onTouchUp(resumeDelay.milliseconds, autoScrollScope)
                         }
                     }
-                    .then(if (general.keepScreenOn || autoScroll.isRunning) Modifier.keepScreenOn() else Modifier),
+                    .then(
+                        // Paused, the screen may sleep, as when auto scroll waits at a chapter's end for a reader who
+                        // fell asleep
+                        if (general.keepScreenOn || (autoScroll.isRunning && !autoScroll.isPaused)) {
+                            Modifier.keepScreenOn()
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
                 ReaderViewer()
 
@@ -962,6 +970,11 @@ class ReaderActivity : BaseActivity() {
     fun onPageSelected(page: ReaderPage) {
         selectedPage = page
         viewModel.onPageSelected(page)
+
+        val isChapterEnd = page.index == page.chapter.pages.orEmpty().lastIndex
+        if (isChapterEnd && autoScroll.isRunning && readerPreferences.autoScrollPauseAtChapterEnd.get()) {
+            autoScroll.pause()
+        }
     }
 
     /**

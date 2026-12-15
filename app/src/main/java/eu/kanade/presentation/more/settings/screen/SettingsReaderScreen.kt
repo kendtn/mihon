@@ -210,6 +210,10 @@ data object SettingsReaderScreen : SearchableSettings {
                         }
                     },
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.autoScrollPauseAtChapterEnd,
+                    title = stringResource(MR.strings.pref_auto_scroll_pause_at_chapter_end),
+                ),
             ),
         )
     }

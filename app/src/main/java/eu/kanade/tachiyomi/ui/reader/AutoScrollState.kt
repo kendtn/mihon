@@ -46,6 +46,10 @@ class AutoScrollState {
         isRunning = false
     }
 
+    fun pause() {
+        isPaused = true
+    }
+
     fun togglePause() {
         isPaused = !isPaused
     }
